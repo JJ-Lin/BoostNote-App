@@ -32,7 +32,7 @@ export function useCloudDnd() {
     setCurrentPath,
   } = useNav()
   const { pageDoc, pageFolder } = usePage()
-  const { pushApiErrorMessage } = useToast()
+  const { pushApiErrorMessage, pushMessage } = useToast()
 
   const dropInWorkspace = useCallback(
     async (
@@ -90,6 +90,18 @@ export function useCloudDnd() {
         return
       }
 
+      if (
+        draggedResource.type === 'folder' &&
+        targetedResource.type === 'doc'
+      ) {
+        pushMessage({
+          title: 'Unsupported drop target',
+          description:
+            'Folders cannot be dropped onto documents. Move the folder into another folder or workspace instead.',
+        })
+        return
+      }
+
       try {
         const originalResourceId = getResourceId(draggedResource)
         const pos = targetedPosition
@@ -130,6 +142,7 @@ export function useCloudDnd() {
       pageDoc,
       pageFolder,
       pushApiErrorMessage,
+      pushMessage,
       setCurrentPath,
     ]
   )
